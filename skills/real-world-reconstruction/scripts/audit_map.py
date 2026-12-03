@@ -16,6 +16,8 @@ VIEWS = {
     "terrain": ("overview", "profile", "seam"),
     "crossing": ("approach", "side"),
     "landmark": ("approach", "context"),
+    "sports_ground": ("approach", "sideline", "top"),
+    "waterbody": ("approach", "shore", "overview"),
 }
 
 
@@ -112,6 +114,8 @@ def load_reviews(path):
             if row.get("status") not in ("verified", "differs", "blocked"):
                 raise ValueError("expected verified, differs or blocked")
             required_text(row, "observation")
+            if row["status"] == "blocked" and "blocked_reason" in row:
+                row["blocked_reason"] = required_text(row, "blocked_reason")
             if row["status"] != "verified":
                 required_text(row, "next")
             if row["status"] != "blocked":
@@ -157,6 +161,8 @@ def assess(item, row, folder, prior_difference, improve):
         before = (folder / old).resolve()
         if before == (folder / new).resolve() or not before.is_file() or before.stat().st_size == 0:
             return "needs_recheck", "retain separate before and after files for the matched view"
+        if digest(before) == digest((folder / new).resolve()):
+            return "needs_recheck", "the matched before and after files have identical contents"
     return row["status"], row.get("next", row["observation"])
 
 
@@ -205,19 +211,21 @@ def main():
                     if args.scope == "map" or item[0] in BUILDINGS}
         if not selected:
             raise ValueError(f"no items within scope {args.scope!r}")
-        counts, queue = Counter(), []
+        counts, blocked_reasons, queue = Counter(), Counter(), []
         accepted = {"verified", "differs"} if args.mode == "review" else {"verified"}
         results = assess_scope(selected, history, differences, folder, args.mode == "improve")
         for key, item in selected.items():
             status, action = results[key]
             counts[status] += 1
+            if status == "blocked":
+                blocked_reasons[history[key].get("blocked_reason", "unspecified")] += 1
             if status not in accepted:
                 queue.append({"id": key, "kind": item[0], "state": status, "next": action})
         unmatched = sorted(history.keys() - inventory.keys())
         complete = not queue and not unmatched
         print(json.dumps({"scope": args.scope, "mode": args.mode, "total": len(selected),
                           "by_kind": Counter(item[0] for item in selected.values()),
-                          "counts": counts, "queue": queue, "unmatched_ids": unmatched,
+                          "counts": counts, "blocked_reasons": blocked_reasons, "queue": queue, "unmatched_ids": unmatched,
                           "complete": complete}, ensure_ascii=False, indent=2))
         return 0 if complete else 1
     except (ValueError, OSError, KeyError) as error:

@@ -58,6 +58,8 @@ If the skill name does not appear in an existing conversation, open a new sessio
 
 An early model of Seoul National University's Building 941-1 had the yellow activity room and its three windows. From the street, though, a solid wall blocked the drop-off courtyard beneath the room. The model had extruded the entire roof outline from ground level. The architect's courtyard photographs showed where to separate the main building from the raised room. The team then checked their left-to-right order from the north road and walked under the room in the game. [Architect's photographs](https://a-17.com/kindergarten-in-seoul-national-university/) / [Before and after views from the campus project](https://github.com/yj-yu/gwanak-rpg/pull/5)
 
+A later campus review compared 239 numbered facilities from 200 street panorama positions. At Building 917 the road camera showed two parking lanes where the game had a wall. The revision cut the hillside at the opening, then checked both lanes on foot, the vehicle floor and the collision at the piers. [Three-way comparison and field review](https://github.com/yj-yu/gwanak-rpg/pull/118) / [Repeat the street-camera survey](skills/real-world-reconstruction/references/map-audit.md#match-facility-records-to-street-cameras)
+
 ## Choose the scope
 
 | Request | What the agent checks |

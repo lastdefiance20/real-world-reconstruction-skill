@@ -26,6 +26,10 @@ Run the example from the skill directory. For a real comparison, export the engi
 python3 scripts/check_captures.py assets/capture-example.json
 ```
 
+The optional `reference` in the sample describes a rectilinear panorama crop. Export its parameters independently from the street view. The checker compares each game frame to that crop as well as to its game counterpart. Supply `xz_m` in metres in the same east/+X, north/−Z frame, `eye_above_surface_m`, true-north clockwise `heading_deg`, upward-positive `pitch_deg`, `horizontal_fov_deg` and the crop's `viewport_px`. For a crop of width W and height H the vertical FOV is `2 × atan(tan(horizontal_FOV / 2) × H / W)` in radians. Use the rectilinear crop dimensions even when the provider supplies a 360° source. If the panorama viewer reports yaw relative to its front face, apply that face's true heading first. Check a road bend or a second corner to catch a reversed axis. An unknown camera gets a labeled illustrative comparison, with `reference` omitted from the ledger.
+
+The example's street crop and game frame have different pixel dimensions but the same aspect ratio. Game-to-game viewport dimensions must match. The tolerances check reproduction of the recorded pose. Record uncertainty in the actual surveyed position separately.
+
 In the example, the ground rises 3 m after the edit and both cameras remain 2 m above it. For a fixed overhead scene use `mode: fixed` and optionally omit `surface_y_m`. Keep camera roll level in both builds. Inspect the images themselves for pixel content, overlays, weather, and subject visibility.
 
 ## Test ordinary player movement
@@ -36,6 +40,16 @@ In the example, the ground rises 3 m after the edit and both cameras remain 2 m 
 | Stairs and ramps | Cast vertical rays against the rendered surface and compare with player foot height. Check each tread at left, center, and right, plus both landings. Walk up and down. | Duplicate shared stair logic, sidewalk curb, terrain encroaching on one edge, center rail |
 | Mountain terrain and trails | Compare heights on both sides of tile boundaries. Check ridge silhouettes, saddles, and junction alignment. Inspect decks and valley paths from the side and below. | Vertical datums, interpolation over missing cells, canopy in surface models, flattened tile edges |
 | Shared materials and existing props | Inspect the edited building and others using the same atlas slot. Revisit existing landmarks and entrances at near and far detail settings. | Texture-slot conflicts, load order, detail transitions, duplicate models |
+
+## Test fields, water and through routes
+
+| Site | Probe in the running scene | Check using ordinary controls |
+| --- | --- | --- |
+| Playing field on a slope | Cast separate downward rays against the playing surface and the **visible terrain** at corners, along the boundary and throughout the interior. Sample only inside the polygon. Record sample count, the greatest gap above ground and the deepest burial, in metres. Distinguish paint, nets and bases from the playing surface. | Approach at eye level from the low side, step across the sideline and leave from the high side. Match a level terrace or surveyed drainage grade to its surrounding banks. |
+| Pond, waterfall or deck | Inside the shoreline, compare bed and water elevations and count samples where terrain breaks the intended water surface. Sample a separate deck mesh and walking height on its approach and outer edge. Check a waterfall in profile from crest to plunge pool. | Walk to the shore, onto the deck and into the water where the game permits it. Confirm which surface catches the character. Check exposed banks against the season of the reference. |
+| Garage or covered passage | Cast horizontal rays through each open lane, plus control rays at a column and back wall. Sample the ramp at intervals and compare mesh, walking and vehicle heights through the portal. Limit underground cuts to the photographed entrance and its transitions. | Approach from the road in each usable lane. Check the arrival node and the clearance beneath the slab. Record where the reference stops showing the interior. |
+
+After moving a route or plaza, try the actions attached to it. For a festival stall, start the relevant game day, walk to the counter and interact with the attendant. Check visitor destinations and an ordinary day too. On low and high graphics, approach the physical sign until its letters can be read and check the same opening in near and far models. Keep a representative gameplay frame alongside any overlay-free comparison.
 
 ## Publish a comparison
 

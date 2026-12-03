@@ -14,6 +14,8 @@
 | --- | --- | --- | --- | --- |
 | | | | | |
 
+- **Street camera.** Record the panorama ID, oriented share link, target face, original crop dimensions and independent pose. Link the final game capture, reference frame or permitted original URL.
+- **Surface measurements, when relevant.** Name the mesh and movement surfaces, route, sample count, maximum signed gaps, units and build. Record which surfaces should coincide and which should be separated.
 - **Access test.** Record the starting point, surfaces crossed, destination, and result using ordinary controls.
 - **Visual check.** Record the build, camera ID, captures by direction, render readiness, overlay settings, and weather.
 - **Comparison.** Present Before / After / Reference photo or original link. If the photograph shows another face, identify it in the caption.
