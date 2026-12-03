@@ -18,7 +18,7 @@ Start with an approach a player can take. What should they see from that directi
 
 - **One site.** Include neighbors that share its geometry or access route.
 - **Every existing building.** Enumerate placed building instances. Identify unnumbered buildings, annexes, and passages by location, including those that share a footprint with the main building.
-- **An entire campus or map.** Add road segments, intersections, footpaths, hiking trails, terrain zones, and major landmarks. Record how the area was divided. For both full-inventory modes, follow the [map audit procedure](references/map-audit.md).
+- **An entire campus or map.** Add road segments, intersections, footpaths, hiking trails, terrain zones, sports grounds, water bodies, and major landmarks. Record how the area was divided. For both full-inventory modes, follow the [map audit procedure](references/map-audit.md).
 - **Review only.** Report differences and evidence for the whole requested scope. When asked to build or improve it, edit the model and verify the result.
 
 ## Compare, edit, and revisit
@@ -30,5 +30,7 @@ Start with an approach a player can take. What should they see from that directi
 5. **Let the remaining difference guide the next pass.** If the same face still looks wrong, change the observation point or test another explanation. Continue while there is enough evidence to act. If alternative views and sources still leave a feature obscured, dates conflict, or the scene cannot run, record the reason and the next observation needed. Work through the other sites. For features that already match, record the evidence and move on.
 
 ## Report the result
+
+For a campus-wide photo pass, [match street cameras and reconcile facility IDs](references/map-audit.md#match-facility-records-to-street-cameras). For fields and water, [sample the surfaces and exercise the approach](references/verification.md#test-fields-water-and-through-routes).
 
 Give the total in scope and counts for the current build, distinguishing verified matches, observed differences, blocked items, and unseen items. In improvement mode, check the final captures of edited sites and look for regressions in their neighbors. Report inventory gaps and limits in the evidence. For comparisons, present **Before / After / Reference photo** and label the face and capture date of the reference. [Gwanak Campus cases and outcomes](references/gwanak-cases.md)

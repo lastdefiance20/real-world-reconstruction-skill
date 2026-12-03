@@ -56,12 +56,39 @@ class MapAuditTest(unittest.TestCase):
         last["views"]["side"] = self.history[0]["views"]["side"]
         self.assertEqual(self.audit()["counts"], {"needs_recheck": 1})
 
+    def test_copied_before_capture_cannot_verify_an_edit(self):
+        old = self.review(status="differs")
+        self.items[0]["revision"] = "v2"
+        new = self.review(revision="v2")
+        new.update(comparison_view="front", resolution="Recaptured the revised entrance.")
+        (self.root / new["views"]["front"]).write_bytes((self.root / old["views"]["front"]).read_bytes())
+        self.assertEqual(self.audit()["counts"], {"needs_recheck": 1})
+
     def test_missing_and_blocked(self):
         row = self.review()
         (self.root / row["views"]["side"]).unlink()
         self.assertEqual(self.audit()["counts"], {"missing_evidence": 1})
         row.update(status="blocked", next="Obtain side view after construction.")
-        self.assertEqual(self.audit(1, "--mode", "review")["counts"], {"blocked": 1})
+        result = self.audit(1, "--mode", "review")
+        self.assertEqual(result["counts"], {"blocked": 1})
+        self.assertEqual(result["blocked_reasons"], {"unspecified": 1})
+        row.update(blocked_reason="date_conflict")
+        self.assertEqual(self.audit()["blocked_reasons"], {"date_conflict": 1})
+        self.items[0]["revision"] = "v2"
+        self.assertEqual(self.audit()["blocked_reasons"], {})
+
+    def test_court_and_pond_require_ground_views(self):
+        self.items = [dict(id=k, kind=k, revision="v1") for k in ("sports_ground", "waterbody")]
+        self.assertEqual(self.audit()["counts"], {"unseen": 2})
+        for row, names in zip(self.items, (("approach", "sideline", "top"), ("approach", "shore", "overview"))):
+            review = self.review(key=row["id"])
+            for name in names:
+                filename = f"{row['id']}-{name}.png"
+                (self.root / filename).write_bytes(filename.encode())
+                review["views"][name] = filename
+        self.assertTrue(self.audit(0)["complete"])
+        del self.history[1]["views"]["shore"]
+        self.assertEqual(self.audit()["counts"], {"verified": 1, "missing_evidence": 1})
 
     def test_two_buildings_cannot_borrow_the_same_capture_set(self):
         self.items.append(dict(self.items[0], id="b"))
