@@ -1,0 +1,25 @@
+# [Site / building ID / review date]
+
+- **Site and landmarks.** Identify the main building, annex, or passage. For a passage, name both endpoints. For a road, record the approach direction.
+- **Question.** From which viewpoint should the feature appear, and on which side?
+- **Game baseline.** Record the commit, logical entrance node, props to preserve, and before capture from the matched viewpoint.
+- **Coordinates.** Record the horizontal coordinate reference system, origin, axes, units, vertical datum (or unknown), and conversion to game height.
+
+| Observation ID | Original view and creator | Capture date or data version | Camera position, bearing, and field of view | Visible and obscured features | Storage path and publication terms |
+| --- | --- | --- | --- | --- | --- |
+| A | | | | | |
+| B | | | | | |
+
+| Modeling decision | Supporting observation IDs | Measured, observed, inferred, or unknown | Face, height, or route changed | Remaining discrepancy |
+| --- | --- | --- | --- | --- |
+| | | | | |
+
+- **Access test.** Record the starting point, surfaces crossed, destination, and result using ordinary controls.
+- **Visual check.** Record the build, camera ID, captures by direction, render readiness, overlay settings, and weather.
+- **Comparison.** Present Before / After / Reference photo or original link. If the photograph shows another face, identify it in the caption.
+
+## Review history
+
+| Round and build | Evidence and discrepancy at the matched viewpoint | Feature changed and cause | Recapture and walking result | Next observation or reason to close |
+| --- | --- | --- | --- | --- |
+| | | | | |

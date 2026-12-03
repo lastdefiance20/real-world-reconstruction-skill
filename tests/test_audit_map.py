@@ -1,0 +1,90 @@
+"""Exercise inventory coverage, evidence reuse and the edit/recheck loop through the CLI."""
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+
+SCRIPT = Path(__file__).resolve().parents[1] / "skills/real-world-reconstruction/scripts/audit_map.py"
+
+
+class MapAuditTest(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        self.items = [{"id": "a", "kind": "building", "revision": "v1", "views": ["front", "side"]}]
+        self.history = []
+
+    def audit(self, code=1, *options):
+        (self.root / "map.json").write_text(json.dumps(self.items))
+        (self.root / "review.jsonl").write_text("\n".join(map(json.dumps, self.history)))
+        result = subprocess.run([sys.executable, str(SCRIPT), "map.json", "--reviews", "review.jsonl",
+                                 *options], cwd=self.root, capture_output=True, text=True)
+        self.assertEqual(result.returncode, code, result.stderr + result.stdout)
+        return json.loads(result.stdout) if code != 2 else result.stderr
+
+    def review(self, key="a", revision="v1", status="verified"):
+        row = dict(id=key, revision=revision, status=status, sources=["field-notes.md"],
+                   observation="Compared the canopy at the street corner.", views={})
+        for view in ["front", "side"]:
+            filename = f"{key}-{revision}-{view}.png"
+            (self.root / filename).write_bytes(filename.encode())
+            row["views"][view] = filename
+        if status == "differs":
+            row["next"] = "Move the canopy to the observed corner."
+        self.history.append(row)
+        return row
+
+    def test_scope_and_unseen(self):
+        self.items.append(dict(id="way/1", kind="road", revision="v1"))
+        self.review()
+        self.assertTrue(self.audit(0, "--scope", "buildings")["complete"])
+        self.assertEqual(self.audit()["counts"], {"verified": 1, "unseen": 1})
+
+    def test_edit_must_be_reobserved(self):
+        self.review(status="differs")
+        self.assertEqual(self.audit()["counts"], {"differs": 1})
+        self.assertTrue(self.audit(0, "--mode", "review")["complete"])
+        self.items[0]["revision"] = "v2"
+        self.assertEqual(self.audit()["counts"], {"stale": 1})
+        last = self.review(revision="v2")
+        self.assertEqual(self.audit()["counts"], {"needs_recheck": 1})
+        last.update(comparison_view="side", resolution="Moved canopy and crossed the court.")
+        self.assertTrue(self.audit(0)["complete"])
+        last["views"]["side"] = self.history[0]["views"]["side"]
+        self.assertEqual(self.audit()["counts"], {"needs_recheck": 1})
+
+    def test_missing_and_blocked(self):
+        row = self.review()
+        (self.root / row["views"]["side"]).unlink()
+        self.assertEqual(self.audit()["counts"], {"missing_evidence": 1})
+        row.update(status="blocked", next="Obtain side view after construction.")
+        self.assertEqual(self.audit(1, "--mode", "review")["counts"], {"blocked": 1})
+
+    def test_two_buildings_cannot_borrow_the_same_capture_set(self):
+        self.items.append(dict(self.items[0], id="b"))
+        first, second = self.review(), self.review("b")
+        for view, file in second["views"].items():
+            (self.root / file).write_bytes((self.root / first["views"][view]).read_bytes())
+        self.assertEqual(self.audit()["counts"], {"reused_views": 2})
+
+    def test_inventory_mismatch(self):
+        self.review("old-id")
+        self.assertEqual(self.audit()["unmatched_ids"], ["old-id"])
+        self.items.append(self.items[0])
+        self.assertIn("duplicate inventory ID", self.audit(2))
+
+    def test_geojson_does_not_discard_unclassified_features(self):
+        props = {"@id": "way/100", "building": "yes"}
+        self.items = {"type": "FeatureCollection", "features": [{"type": "Feature", "properties": props}]}
+        self.assertEqual(self.audit(1, "--revision", "v1")["by_kind"], {"building": 1})
+        props["building:part"] = "yes"
+        self.assertIn("building:part", self.audit(2, "--revision", "v1"))
+        props["kind"] = "annex"
+        self.assertEqual(self.audit(1, "--revision", "v1")["queue"][0]["id"], "way/100")
+
+
+if __name__ == "__main__":
+    unittest.main()

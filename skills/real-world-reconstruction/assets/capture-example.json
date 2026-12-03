@@ -1,0 +1,14 @@
+[
+  {
+    "id": "example-entrance-road",
+    "mode": "walking",
+    "before": {
+      "eye_m": [4, 12, 8], "look_at_m": [4, 13, -2],
+      "surface_y_m": 10, "vertical_fov_deg": 55, "viewport_px": [1280, 800]
+    },
+    "after": {
+      "eye_m": [4, 15, 8], "look_at_m": [4, 16, -2],
+      "surface_y_m": 13, "vertical_fov_deg": 55, "viewport_px": [1280, 800]
+    }
+  }
+]
