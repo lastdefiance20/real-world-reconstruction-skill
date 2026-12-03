@@ -77,6 +77,7 @@ A full audit compares each round of observations with an independent inventory f
 | Trees hide the facade in the latest street view. How else can I check its windows or floor count? | [Choose sources for a specific question](skills/real-world-reconstruction/references/sources.md) |
 | A wing seems to float in front of the building, or a stair disappears into the hillside. | [Model buildings, walkable surfaces, and terrain](skills/real-world-reconstruction/references/geometry.md) |
 | The comparison cameras look different, or a railing disappears in only one capture. | [Verify changes in the game](skills/real-world-reconstruction/references/verification.md) |
+| The floor count looks plausible, but the windows and recessed wings still look wrong from the road. | [Compare the facade with independent views, with three KAIST examples](skills/real-world-reconstruction/references/facade-review.md) |
 | Which errors turned up on a real project, and how did the team find them? | [Gwanak Campus case studies](skills/real-world-reconstruction/references/gwanak-cases.md) |
 
 The skill documentation and tools are available under the [MIT License](LICENSE). Third-party photographs and map data remain subject to their providers' terms.

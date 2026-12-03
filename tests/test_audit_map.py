@@ -77,6 +77,24 @@ class MapAuditTest(unittest.TestCase):
         self.items[0]["revision"] = "v2"
         self.assertEqual(self.audit()["blocked_reasons"], {})
 
+    def test_facade_coverage_is_independent_of_verdict_and_revisions(self):
+        self.items.extend([
+            dict(self.items[0], id="b", kind="annex"), dict(self.items[0], id="c", kind="passage"),
+            dict(self.items[0], id="d"), dict(self.items[0], id="road", kind="road"),
+        ])
+        self.review()["facade_coverage"] = "principal"
+        self.review("b", status="differs")["facade_coverage"] = "partial"
+        self.history.append(dict(id="c", revision="v1", status="blocked", facade_coverage="aerial_only",
+                                 observation="The adjacent hall hides the shed.", next="Find a ground view."))
+        self.review("road")
+        self.assertEqual(self.audit()["facade_coverage"],
+                         dict(principal=1, partial=1, aerial_only=1, unreported=1))
+        self.review("d")  # Older review format with no coverage assessment
+        self.items[0]["revision"] = "v2"
+        self.assertEqual(self.audit()["facade_coverage"], dict(partial=1, aerial_only=1, unreported=2))
+        self.history[-1]["facade_coverage"] = "five_game_views"
+        self.assertIn("facade_coverage", self.audit(2))
+
     def test_court_and_pond_require_ground_views(self):
         self.items = [dict(id=k, kind=k, revision="v1") for k in ("sports_ground", "waterbody")]
         self.assertEqual(self.audit()["counts"], {"unseen": 2})
