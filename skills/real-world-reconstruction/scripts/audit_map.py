@@ -9,6 +9,7 @@ from pathlib import Path
 import sys
 
 BUILDINGS = {"building", "annex", "passage"}
+FACADE_COVERAGE = ("principal", "partial", "aerial_only")
 VIEWS = {
     **{kind: ("east", "west", "south", "north", "top") for kind in BUILDINGS},
     "road": ("start", "end", "cross_section"),
@@ -114,6 +115,8 @@ def load_reviews(path):
             if row.get("status") not in ("verified", "differs", "blocked"):
                 raise ValueError("expected verified, differs or blocked")
             required_text(row, "observation")
+            if "facade_coverage" in row and row["facade_coverage"] not in FACADE_COVERAGE:
+                raise ValueError(f"expected facade_coverage to be one of {', '.join(FACADE_COVERAGE)}")
             if row["status"] == "blocked" and "blocked_reason" in row:
                 row["blocked_reason"] = required_text(row, "blocked_reason")
             if row["status"] != "verified":
@@ -212,11 +215,17 @@ def main():
         if not selected:
             raise ValueError(f"no items within scope {args.scope!r}")
         counts, blocked_reasons, queue = Counter(), Counter(), []
+        facade_coverage = Counter()
         accepted = {"verified", "differs"} if args.mode == "review" else {"verified"}
         results = assess_scope(selected, history, differences, folder, args.mode == "improve")
         for key, item in selected.items():
             status, action = results[key]
             counts[status] += 1
+            if item[0] in BUILDINGS:
+                row = history.get(key)
+                coverage = (row.get("facade_coverage", "unreported")
+                            if row and row["revision"] == item[1] else "unreported")
+                facade_coverage[coverage] += 1
             if status == "blocked":
                 blocked_reasons[history[key].get("blocked_reason", "unspecified")] += 1
             if status not in accepted:
@@ -225,7 +234,8 @@ def main():
         complete = not queue and not unmatched
         print(json.dumps({"scope": args.scope, "mode": args.mode, "total": len(selected),
                           "by_kind": Counter(item[0] for item in selected.values()),
-                          "counts": counts, "blocked_reasons": blocked_reasons, "queue": queue, "unmatched_ids": unmatched,
+                          "counts": counts, "facade_coverage": facade_coverage,
+                          "blocked_reasons": blocked_reasons, "queue": queue, "unmatched_ids": unmatched,
                           "complete": complete}, ensure_ascii=False, indent=2))
         return 0 if complete else 1
     except (ValueError, OSError, KeyError) as error:

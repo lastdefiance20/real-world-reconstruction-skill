@@ -44,6 +44,20 @@ For a dead-end trail with no junction, set `"views":["trailhead","end","profile"
 
 Report scene instances and external registry entries as separate populations with their overlap. In the Gwanak survey, 419 placed structures were photographed from five directions. The street comparison covered 239 numbered facilities from 200 panorama positions. The 46 rows with a recognizable feature describe what could be checked from that view; 87 still showed differences, 100 were obscured and six had a date conflict. [Dated observations by facility](https://github.com/yj-yu/gwanak-rpg/blob/8e34f3c3931c774711b7e221efd8ef5ee5c5c894/project/reviews/campus-realism/field-review/survey/거리뷰-대조.md)
 
+## Report real facade coverage
+
+On a building, annex or passage review row, optionally set `facade_coverage` to describe the real evidence the reviewer could identify. The five game captures document the model. Assess the following categories from the real sources.
+
+| Value | Meaning for this site |
+| --- | --- |
+| `principal` | The principal elevations relevant to the review can be read. Name them and any unresolved returns or rear walls. |
+| `partial` | A particular face or feature can be identified, but key elevations remain obscured, ambiguous or out of date. Record the visible span. |
+| `aerial_only` | Only the plan or roof outline can be attributed to the site. Record which ground approaches or alternate photos were tried. |
+
+For example, a shed visible from above with its door hidden behind the next building can have `"facade_coverage":"aerial_only"`, `"status":"blocked"` and `"blocked_reason":"occluded"` when the question is where to place the door. A clearly photographed facade can still have `"status":"differs"` when its window rows are wrong. Describe the finding and the next useful view in the review record.
+
+The CLI's `facade_coverage` counts cover building, annex and passage instances in the selected scope. It reports `unreported` for unseen sites, stale revisions and current records without the field. Existing status counts and completion rules are independent of these coverage counts. [Worked comparisons at KAIST](facade-review.md)
+
 ## Find the next item and verify it again
 
 Run these examples from the skill directory. The synthetic inventory returns three unseen building-related objects for the first command and eight unseen map objects for the second. For a real project, substitute the exported inventory.

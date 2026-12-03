@@ -20,6 +20,14 @@
 - **Visual check.** Record the build, camera ID, captures by direction, render readiness, overlay settings, and weather.
 - **Comparison.** Present Before / After / Reference photo or original link. If the photograph shows another face, identify it in the caption.
 
+## Facade comparison, when applicable
+
+| Face and starting corner | Real view IDs and date | Visible rows, bays, openings or overlaps | Same feature in baseline and final game captures | Hidden portion or estimated dimension |
+| --- | --- | --- | --- | --- |
+| | | | | |
+
+Record the building's `facade_coverage` for this revision and the faces it represents. For an estimated camera, name the fixed anchors used to line it up. Keep the camera in place when recording the edit.
+
 ## Review history
 
 | Round and build | Evidence and discrepancy at the matched viewpoint | Feature changed and cause | Recapture and walking result | Next observation or reason to close |
